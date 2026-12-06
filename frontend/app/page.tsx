@@ -7,6 +7,9 @@ import { useTheme } from "../src/context/ThemeContext";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import SearchPalette, { useSearchOSKey, SearchItem } from "../app/components/SearchPalette";
 import { Skeleton } from "../app/components/Skeleton";
+import BorderGlow from "./components/BorderGlow";
+import WarmTooltip from "./components/WarmTooltip";
+import LaserFlow from "../app/components/LaserFlow";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Footer from "./components/Footer";
 import { useGitHubStats } from "../src/hooks/useGitHubStats"; 
@@ -82,7 +85,7 @@ export const REFERENCE_DATA = [
     items: [
       { name: "Async", href: "/async", icon: <Braces size={18} />, desc: "Promises, event loops, and asynchronous scheduling." },
       { name: "Testing", href: "/testing", icon: <TestTube size={18} />, desc: "Unit assertions, integration flows, and mocking." },
-      { name: "Security", href: "/security", icon: <ShieldCheck size={18} />, desc: "Authentication, authorization, and data validation." },
+      { name: "Security", href: "/security-basics", icon: <ShieldCheck size={18} />, desc: "Authentication, authorization, and data validation." },
       { name: "Data Structures", href: "/data-structures", icon: <Database size={18} />, desc: "Memory layouts, trees, graphs, and hash maps." },
       { name: "Algorithms", href: "/algorithms", icon: <Binary size={18} />, desc: "Time complexity, sorting, and traversal methods." },
       { name: "System Design", href: "/system-design", icon: <Globe size={18} />, desc: "Horizontal scaling, bottlenecks, and distributed computing." },
@@ -164,7 +167,7 @@ function timeSince(dateString: string) {
 }
 
 export default function LandingPage() {
-  const { toggleTheme } = useTheme();
+  const { darkMode, toggleTheme } = useTheme();
   const router = useRouter();
   
   const [mounted, setMounted] = useState(false);
@@ -180,6 +183,7 @@ export default function LandingPage() {
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [showScrollIndicator, setShowScrollIndicator] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const githubCardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -344,12 +348,31 @@ export default function LandingPage() {
         </div>
       </header>
 
-      <section className={`relative border-b w-full ${themeClasses.border} mt-16 px-4 py-12 sm:py-16 md:px-6 lg:px-8 lg:py-32`}>
-        <div className="mx-auto w-full max-w-[1400px]">
+      <section className={`relative border-b w-full ${themeClasses.border} mt-16 px-4 pt-12 pb-10 sm:py-16 md:px-6 lg:px-8 lg:py-32`}>
+        <div className="pointer-events-none absolute inset-x-0 -top-16 z-0 hidden h-[42rem] overflow-hidden lg:block" aria-hidden="true">
+          <LaserFlow
+            surfaceRef={githubCardRef}
+            beamToSurface
+            surfaceBeamPosition={0.5}
+            mouseInteraction={false}
+            color="#3847ff"
+            intensity={1.5}
+            beamWidth={1.4}
+            flare={1.5}
+            spread={1.6}
+            spill={1.2}
+            fog={0.15}
+            dust={1.1}
+            streaks={1.2}
+            pulse={1.2}
+            speed={0.8}
+            theme={darkMode ? "dark" : "light"}
+          />
+        </div>
+        <div className="relative z-10 mx-auto w-full max-w-[1400px]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-12 items-center">
             
             <div className="lg:col-span-6 space-y-8">
-             
               <h1 className="text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-[72px] lg:leading-[1.1] text-balance">
                 Reference that keeps pace with your code.
               </h1>
@@ -398,8 +421,7 @@ export default function LandingPage() {
             </div>
 
             <div className="lg:col-span-6 w-full flex justify-center lg:justify-end relative mt-10 lg:mt-0">
-              
-              <div className={`relative z-10 flex flex-col rounded-3xl border w-full max-w-[560px] shadow-2xl overflow-hidden bg-white border-[#E5E5E5] dark:bg-[#0a0a0a] dark:border-[#333]`}>
+              <BorderGlow ref={githubCardRef} className={`z-10 flex w-full max-w-[560px] flex-col rounded-3xl border shadow-2xl bg-white border-[#E5E5E5] dark:bg-[#0a0a0a] dark:border-[#333]`}>
                 
                 <div className={`p-6 sm:p-10 border-b bg-zinc-50 border-[#E5E5E5] dark:bg-[#111] dark:border-[#333]`}>
                   <div className="flex items-start justify-between mb-8">
@@ -443,7 +465,7 @@ export default function LandingPage() {
                 <div className="p-6 sm:p-8">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
                     
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <GitPullRequest size={16} className="text-emerald-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Open PRs</span>
@@ -453,9 +475,9 @@ export default function LandingPage() {
                       ) : (
                         <span className={`text-3xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.openPrs}</span>
                       )}
-                    </div>
+                    </BorderGlow>
                     
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <GitMerge size={16} className="text-purple-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Merged</span>
@@ -465,9 +487,9 @@ export default function LandingPage() {
                       ) : (
                         <span className={`text-3xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.mergedPrs}</span>
                       )}
-                    </div>
+                    </BorderGlow>
 
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <CircleDot size={16} className="text-emerald-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Issues</span>
@@ -477,9 +499,9 @@ export default function LandingPage() {
                       ) : (
                         <span className={`text-3xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.openIssues}</span>
                       )}
-                    </div>
+                    </BorderGlow>
 
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <Star size={16} className="text-amber-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Stars</span>
@@ -489,7 +511,7 @@ export default function LandingPage() {
                       ) : (
                         <span className={`text-3xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.stars}</span>
                       )}
-                    </div>
+                    </BorderGlow>
 
                   </div>
 
@@ -513,14 +535,17 @@ export default function LandingPage() {
                         <>
                           <div className="flex -space-x-4">
                             {githubStats.contributors.slice(0, 5).map((user: any, idx: number) => (
-                              <img 
-                                key={user.id} 
-                                src={user.avatar_url} 
-                                alt={user.login}
-                                title={user.login}
-                                className={`h-10 w-10 rounded-full border-[3px] border-white shadow-md dark:border-[#0a0a0a]`}
-                                style={{ zIndex: 10 - idx, opacity: 1 - (idx * 0.12) }} 
-                              />
+                              <WarmTooltip
+                                key={user.id}
+                                content={user.login}
+                                style={{ zIndex: 10 - idx, opacity: 1 - idx * 0.12 }}
+                              >
+                                <img
+                                  src={user.avatar_url}
+                                  alt={user.login}
+                                  className="h-10 w-10 rounded-full border-[3px] border-white shadow-md dark:border-[#0a0a0a]"
+                                />
+                              </WarmTooltip>
                             ))}
                           </div>
                           <p className={`text-xs font-bold uppercase tracking-wider pl-1 ${themeClasses.muted}`}>
@@ -541,10 +566,10 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-              </div>
+              </BorderGlow>
 
               {/* Dynamic Floating Element 1 - Top Right */}
-              <div key={`build-${cycle}`} className={`absolute -top-12 right-0 sm:-top-8 sm:-right-8 z-20 flex items-center gap-3.5 rounded-2xl border p-3 sm:p-3.5 shadow-2xl scale-[0.85] sm:scale-100 origin-top-right sm:origin-center animate-in fade-in zoom-in duration-500 pointer-events-none bg-white border-[#E5E5E5] dark:bg-[#141414] dark:border-[#333]`}>
+              <BorderGlow sweep key={`build-${cycle}`} contentClassName="flex items-center gap-3.5" style={{ position: "absolute" }} className={`-top-12 right-0 sm:-top-8 sm:-right-8 z-20 flex items-center gap-3.5 rounded-2xl border p-3 sm:p-3.5 shadow-2xl scale-[0.85] sm:scale-100 origin-top-right sm:origin-center animate-in fade-in zoom-in duration-500 pointer-events-none bg-white border-[#E5E5E5] dark:bg-[#141414] dark:border-[#333]`}>
                 <div className={`flex h-10 w-10 items-center justify-center rounded-full ${currentBuild.bg}`}>
                   {currentBuild.icon}
                 </div>
@@ -552,10 +577,10 @@ export default function LandingPage() {
                   <p className={`text-[13px] font-bold text-black dark:text-white`}>{currentBuild.title}</p>
                   <p className={`text-[11px] font-medium ${themeClasses.muted}`}>{currentBuild.desc}</p>
                 </div>
-              </div>
+              </BorderGlow>
 
               {/* Dynamic Floating Element 2 - Bottom Left */}
-              <div key={`activity-${cycle}`} className={`absolute -bottom-12 left-0 sm:-bottom-8 sm:-left-8 z-20 flex items-center gap-3.5 rounded-2xl border p-3 sm:p-3.5 shadow-2xl scale-[0.85] sm:scale-100 origin-bottom-left sm:origin-center animate-in fade-in zoom-in duration-500 pointer-events-none bg-white border-[#E5E5E5] dark:bg-[#141414] dark:border-[#333]`}>
+              <BorderGlow sweep key={`activity-${cycle}`} contentClassName="flex items-center gap-3.5" style={{ position: "absolute" }} className={`-bottom-8 left-0 sm:-bottom-8 sm:-left-8 z-20 flex items-center gap-3.5 rounded-2xl border p-3 sm:p-3.5 shadow-2xl scale-[0.85] sm:scale-100 origin-bottom-left sm:origin-center animate-in fade-in zoom-in duration-500 pointer-events-none bg-white border-[#E5E5E5] dark:bg-[#141414] dark:border-[#333]`}>
                 <div className={`flex h-10 w-10 items-center justify-center rounded-full ${currentActivity.bg}`}>
                   {currentActivity.icon}
                 </div>
@@ -563,7 +588,7 @@ export default function LandingPage() {
                   <p className={`text-[13px] font-bold text-black dark:text-white`}>{currentActivity.title}</p>
                   <p className={`text-[11px] font-medium ${themeClasses.muted}`}>{currentActivity.desc}</p>
                 </div>
-              </div>
+              </BorderGlow>
 
             </div>
 
@@ -571,7 +596,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className={`py-24 md:py-32 border-b ${themeClasses.border} bg-zinc-50/50 dark:bg-[#050505]`}>
+      <section className={`border-b pt-12 pb-24 sm:pt-24 md:py-32 ${themeClasses.border} bg-zinc-50/50 dark:bg-[#050505]`}>
         <div className="mx-auto max-w-[1200px] px-4 md:px-6 lg:px-8 text-center flex flex-col items-center">
           
           <p className={`text-sm font-bold tracking-wide uppercase mb-4 ${themeClasses.muted}`}>
