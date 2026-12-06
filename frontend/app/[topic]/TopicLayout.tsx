@@ -15,6 +15,12 @@ import { useRouter } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
 import toast, { Toaster } from "react-hot-toast";
 import SearchPalette, { useSearchOSKey, SearchItem } from "../components/SearchPalette";
+import BorderGlow from "../components/BorderGlow";
+import WarmTooltip from "../components/WarmTooltip";
+import BranchedMenu, {
+  type BranchedMenuChild,
+  type BranchedMenuItem,
+} from "../components/BranchedMenu";
 import {
   ArrowLeft,
   ArrowUp,
@@ -50,12 +56,17 @@ export default function TopicLayout({
   children: React.ReactNode;
   frontmatter: any;
   topicKey: string;
-  topics?: Array<{ id: string; title?: string; description?: string }>;
+  topics?: Array<{
+    id: string;
+    title?: string;
+    description?: string;
+    category?: string;
+  }>;
   headings?: Array<{ id: string; title: string; depth: number }>;
   prevTopic?: { id: string; title?: string } | null;
   nextTopic?: { id: string; title?: string } | null;
 }) {
-  const { toggleTheme } = useTheme();
+  const { darkMode, toggleTheme } = useTheme();
   const router = useRouter();
 
   const [domHeadings, setDomHeadings] = useState<Array<{ id: string; title: string; depth: number }>>([]);
@@ -152,6 +163,23 @@ export default function TopicLayout({
     return groups;
   }, [activeHeadings]);
 
+  const outlineMenuItems = useMemo<BranchedMenuItem[]>(
+    () =>
+      outlineGroups.map((group) => ({
+        label: group.title,
+        value: group.id,
+        children: group.items.map((item) => ({
+          value: item.id,
+          label: item.title,
+        })),
+      })),
+    [outlineGroups],
+  );
+  const outlineOpenGroups = useMemo(
+    () => outlineMenuItems.map((_, index) => index),
+    [outlineMenuItems],
+  );
+
   useEffect(() => {
     const ids = outlineGroups.flatMap((group) => [group.id, ...group.items.map((item) => item.id)]);
     headingElementsRef.current = ids
@@ -232,6 +260,37 @@ export default function TopicLayout({
     if (value.includes("cpp") || value.includes("c++")) return Code2;
     return BookOpenText;
   };
+
+  const directoryItems = useMemo<BranchedMenuItem[]>(() => {
+    const groups = new Map<string, BranchedMenuChild[]>();
+    for (const topic of topics) {
+      const category =
+        typeof topic.category === "string" && topic.category.trim()
+          ? topic.category.trim()
+          : "Other";
+      const children = groups.get(category) ?? [];
+      const TopicIcon = getTopicIcon(topic.id);
+      children.push({
+        value: topic.id,
+        label: topic.title || topic.id,
+        icon: <TopicIcon size={15} />,
+      });
+      groups.set(category, children);
+    }
+
+    return Array.from(groups.entries())
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([label, children]) => ({
+        label,
+        children: children.sort((left, right) =>
+          left.label.localeCompare(right.label),
+        ),
+      }));
+  }, [topics]);
+  const directoryOpenGroups = useMemo(
+    () => directoryItems.map((_, index) => index),
+    [directoryItems],
+  );
 
   const scrollToSection = useCallback((id: string) => {
     if (!id) return;
@@ -319,22 +378,26 @@ export default function TopicLayout({
           <button onClick={() => router.push("/")} className={`mb-6 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.24em] ${themeClasses.muted} ${themeClasses.hoverAccent}`}>
             <ArrowLeft size={14} /> <span>Directory</span>
           </button>
-          <div className="space-y-1">
-            {topics.map((item) => {
-              const isActive = item.id === topicKey;
-              const TopicIcon = getTopicIcon(item.id);
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => { router.push(`/${item.id}`); setIsMobileMenuOpen(false); }}
-                  className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-all duration-200 ${isActive ? `${themeClasses.activeNavBg} font-semibold` : `text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 dark:hover:text-white`}`}
-                >
-                  <TopicIcon size={16} className={isActive ? "opacity-100" : "opacity-60"} />
-                  <span className="truncate">{item.title || item.id}</span>
-                </button>
-              );
-            })}
-          </div>
+          <BranchedMenu
+            key={topicKey}
+            ariaLabel="Topic directory"
+            items={directoryItems}
+            activeValue={topicKey}
+            defaultOpen={directoryOpenGroups}
+            onSelect={(value) => {
+              router.push(`/${value}`);
+              setIsMobileMenuOpen(false);
+            }}
+            color={darkMode ? "#f5f5f5" : "#111111"}
+            accentColor={darkMode ? "#C699FF" : "#6f45d6"}
+            lineColor={darkMode ? "#3f3f46" : "#d4d4d8"}
+            width={248}
+            rowHeight={30}
+            indent={32}
+            trunk={12}
+            radius={8}
+            fontSize={12}
+          />
         </div>
       </div>
 
@@ -370,36 +433,40 @@ export default function TopicLayout({
              <button onClick={() => router.push("/")} className={`mb-8 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] ${themeClasses.muted} ${themeClasses.hoverAccent}`}>
               <ArrowLeft size={14} /> <span>Directory</span>
             </button>
-            <div className="space-y-1">
-              {topics.map((item) => {
-                const isActive = item.id === topicKey;
-                return (
-                  <button
-                    key={item.id}
-                    onClick={() => router.push(`/${item.id}`)}
-                    className={`flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sm transition-all duration-200 ${isActive ? `${themeClasses.activeNavBg} font-semibold border-l-2 border-[#C699FF]` : `text-zinc-600 dark:text-zinc-400 hover:bg-black/5 dark:hover:bg-white/10 dark:hover:text-white border-l-2 border-transparent`}`}
-                  >
-                    <span className="truncate">{item.title || item.id}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <BranchedMenu
+              key={topicKey}
+              ariaLabel="Topic directory"
+              items={directoryItems}
+              activeValue={topicKey}
+              defaultOpen={directoryOpenGroups}
+              onSelect={(value) => router.push(`/${value}`)}
+              color={darkMode ? "#f5f5f5" : "#111111"}
+              accentColor={darkMode ? "#C699FF" : "#6f45d6"}
+              lineColor={darkMode ? "#3f3f46" : "#d4d4d8"}
+              width={240}
+              rowHeight={30}
+              indent={32}
+              trunk={12}
+              radius={8}
+              fontSize={12}
+            />
           </div>
         </aside>
 
         <main className="flex-1 min-w-0 flex flex-col relative">
           
-          <div className={`sticky top-16 z-30 flex items-center gap-2 py-3 px-5 md:px-10 xl:px-16 border-b ${themeClasses.border} ${themeClasses.header} backdrop-blur-md overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}>
-            <button onClick={() => router.push("/")} className={`shrink-0 transition-colors ${themeClasses.muted} ${themeClasses.hoverAccent}`}>
+          <div className={`sticky top-16 z-30 flex h-12 shrink-0 items-center gap-2 px-5 md:px-10 xl:px-16 border-b ${themeClasses.border} ${themeClasses.header} backdrop-blur-md overflow-x-auto whitespace-nowrap [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]`}>
+            <button onClick={() => router.push("/")} className={`shrink-0 transition-colors ${themeClasses.muted} ${themeClasses.hoverAccent}`} aria-label="Home">
               <Home size={15} />
             </button>
             
             {/* STATIC NODES: Toggles flex/hidden based on state. Prevents DevTools crashing during scroll. */}
-            <div className={`items-center gap-2 shrink-0 ${frontmatter?.category ? "flex" : "hidden"}`}>
+            <div className={`min-w-0 shrink-0 items-center gap-2 ${frontmatter?.category ? "flex" : "hidden"}`}>
               <ChevronRight size={14} className={`opacity-40 ${themeClasses.muted}`} />
               <button 
                 onClick={() => router.push("/")}
-                className={`text-[13px] font-medium transition-colors ${themeClasses.muted} ${themeClasses.hoverAccent}`}
+                className={`max-w-[min(30vw,12rem)] truncate text-[13px] font-medium transition-colors ${themeClasses.muted} ${themeClasses.hoverAccent}`}
+                aria-label={frontmatter?.category}
               >
                 {frontmatter?.category}
               </button>
@@ -409,26 +476,29 @@ export default function TopicLayout({
 
             <button 
               onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setActiveOutlineId(null); }}
-              className={`shrink-0 text-[13px] font-medium transition-colors ${!activeGroupTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
+              className={`max-w-[min(42vw,18rem)] shrink-0 truncate text-[13px] font-medium transition-colors ${!activeGroupTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
+              aria-label={currentTopicTitle}
             >
               {currentTopicTitle}
             </button>
 
-            <div className={`items-center gap-2 shrink-0 ${activeGroupTitle ? "flex" : "hidden"}`}>
+            <div className={`min-w-0 shrink-0 items-center gap-2 ${activeGroupTitle ? "flex" : "hidden"}`}>
               <ChevronRight size={14} className={`opacity-40 ${themeClasses.muted}`} />
               <button 
                 onClick={() => activeGroupId && scrollToSection(activeGroupId)}
-                className={`transition-colors text-[13px] font-medium ${!activeChildTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
+                className={`max-w-[min(32vw,12rem)] truncate transition-colors text-[13px] font-medium ${!activeChildTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
+                aria-label={activeGroupTitle ?? undefined}
               >
                 {activeGroupTitle}
               </button>
             </div>
 
-            <div className={`items-center gap-2 shrink-0 ${activeChildTitle ? "flex" : "hidden"}`}>
+            <div className={`min-w-0 shrink-0 items-center gap-2 ${activeChildTitle ? "flex" : "hidden"}`}>
               <ChevronRight size={14} className={`opacity-40 ${themeClasses.muted}`} />
               <button
                 onClick={() => activeChildId && scrollToSection(activeChildId)}
-                className={`px-2 py-0.5 rounded text-[13px] font-medium bg-[#6f45d6]/10 text-[#6f45d6] dark:bg-[#C699FF]/15 dark:text-[#C699FF]`}
+                className={`max-w-[min(32vw,12rem)] truncate rounded px-2 py-0.5 text-[13px] font-medium bg-[#6f45d6]/10 text-[#6f45d6] dark:bg-[#C699FF]/15 dark:text-[#C699FF]`}
+                aria-label={activeChildTitle ?? undefined}
               >
                 {activeChildTitle}
               </button>
@@ -445,28 +515,36 @@ export default function TopicLayout({
               </button>
               <div className={`grid transition-all duration-200 ease-in-out ${isMobileTocOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                 <div className="overflow-hidden">
-                  <div className={`border-t px-4 py-4 space-y-4 ${themeClasses.border}`}>
-                    {outlineGroups.map((group) => (
-                      <div key={group.id} className="space-y-2">
-                        <a href={`#${group.id}`} onClick={(e) => { e.preventDefault(); scrollToSection(group.id); setIsMobileTocOpen(false); }} className={`block text-[14px] font-medium ${activeOutlineId === group.id ? "text-[#6f45d6] dark:text-[#C699FF]" : themeClasses.muted}`}>
-                          {group.title}
-                        </a>
-                        <div className={`ml-1 space-y-2 border-l pl-3 ${themeClasses.border} ${group.items.length > 0 ? "block" : "hidden"}`}>
-                          {group.items.map((item) => (
-                            <a key={item.id} href={`#${item.id}`} onClick={(e) => { e.preventDefault(); scrollToSection(item.id); setIsMobileTocOpen(false); }} className={`block text-[13px] font-medium ${activeOutlineId === item.id ? "text-[#6f45d6] dark:text-[#C699FF]" : themeClasses.muted}`}>
-                              {item.title}
-                            </a>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
+                  <div className={`border-t px-4 py-4 ${themeClasses.border}`}>
+                    <BranchedMenu
+                      key={topicKey}
+                      ariaLabel="Table of contents"
+                      items={outlineMenuItems}
+                      activeValue={
+                        activeOutlineId ?? outlineMenuItems[0]?.value
+                      }
+                      defaultOpen={outlineOpenGroups}
+                      onSelect={(value, isGroup) => {
+                        scrollToSection(value);
+                        if (!isGroup) setIsMobileTocOpen(false);
+                      }}
+                      color={darkMode ? "#f5f5f5" : "#111111"}
+                      accentColor={darkMode ? "#C699FF" : "#6f45d6"}
+                      lineColor={darkMode ? "#3f3f46" : "#d4d4d8"}
+                      width={560}
+                      rowHeight={30}
+                      indent={32}
+                      trunk={12}
+                      radius={8}
+                      fontSize={13}
+                    />
                   </div>
                 </div>
               </div>
             </div>
 
             <article className="prose prose-sm md:prose-base max-w-none dark:prose-invert">
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl mb-6 capitalize">{currentTopicTitle}</h1>
+              <h1 className="mb-6 min-w-0 break-words text-4xl font-extrabold tracking-tight [overflow-wrap:anywhere] capitalize sm:text-5xl">{currentTopicTitle}</h1>
               {/* STATIC NODE: Toggles block/hidden */}
               <p className={`text-lg md:text-xl ${themeClasses.muted} leading-relaxed mb-10 ${frontmatter?.description ? "block" : "hidden"}`}>
                 {frontmatter?.description}
@@ -500,7 +578,7 @@ export default function TopicLayout({
                 </div>
               </div>
 
-              <div className={`relative z-10 flex flex-col rounded-3xl border w-full max-w-2xl mx-auto shadow-sm overflow-hidden bg-white border-[#E5E5E5] dark:bg-[#0a0a0a] dark:border-[#333]`}>
+              <BorderGlow className={`z-10 flex w-full max-w-2xl flex-col rounded-3xl border mx-auto shadow-sm bg-white border-[#E5E5E5] dark:bg-[#0a0a0a] dark:border-[#333]`}>
                 <div className={`p-6 sm:p-8 border-b bg-zinc-50 border-[#E5E5E5] dark:bg-[#111] dark:border-[#333]`}>
                   <div className="flex items-start justify-between mb-8">
                     <div className="flex items-center gap-5">
@@ -542,37 +620,37 @@ export default function TopicLayout({
 
                 <div className="p-6 sm:p-8">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <GitPullRequest size={16} className="text-emerald-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Open PRs</span>
                       </div>
                       <span className={`text-2xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.openPrs}</span>
-                    </div>
+                    </BorderGlow>
                     
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <GitMerge size={16} className="text-purple-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Merged</span>
                       </div>
                       <span className={`text-2xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.mergedPrs}</span>
-                    </div>
+                    </BorderGlow>
 
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <CircleDot size={16} className="text-emerald-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Issues</span>
                       </div>
                       <span className={`text-2xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.openIssues}</span>
-                    </div>
+                    </BorderGlow>
 
-                    <div className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
+                    <BorderGlow contentClassName="flex flex-col justify-between" className={`flex flex-col justify-between p-4 rounded-xl border bg-white border-[#E5E5E5] shadow-sm dark:bg-[#141414] dark:border-[#333]`}>
                       <div className="flex items-center gap-2 mb-3">
                         <Star size={16} className="text-amber-500" />
                         <span className={`text-[11px] font-bold uppercase tracking-wider ${themeClasses.muted}`}>Stars</span>
                       </div>
                       <span className={`text-2xl font-extrabold tracking-tight text-black dark:text-white`}>{githubStats.stars}</span>
-                    </div>
+                    </BorderGlow>
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -581,14 +659,17 @@ export default function TopicLayout({
                       <div className={`items-center gap-3 ${githubStats.contributors.length > 0 ? "flex" : "hidden"}`}>
                         <div className="flex -space-x-4">
                           {githubStats.contributors.slice(0, 5).map((user: any, idx: number) => (
-                            <img 
-                              key={user.id} 
-                              src={user.avatar_url} 
-                              alt={user.login}
-                              title={user.login}
-                              className={`h-10 w-10 rounded-full border-[3px] border-white dark:border-[#0a0a0a] shadow-md`}
-                              style={{ zIndex: 10 - idx, opacity: 1 - (idx * 0.12) }} 
-                            />
+                            <WarmTooltip
+                              key={user.id}
+                              content={user.login}
+                              style={{ zIndex: 10 - idx, opacity: 1 - idx * 0.12 }}
+                            >
+                              <img
+                                src={user.avatar_url}
+                                alt={user.login}
+                                className="h-10 w-10 rounded-full border-[3px] border-white shadow-md dark:border-[#0a0a0a]"
+                              />
+                            </WarmTooltip>
                           ))}
                         </div>
                         <p className={`text-[11px] font-bold uppercase tracking-wider pl-1 ${themeClasses.muted}`}>
@@ -617,7 +698,7 @@ export default function TopicLayout({
                     </div>
                   </div>
                 </div>
-              </div>
+              </BorderGlow>
             </div>
 
             <div className={`mt-12 flex items-center justify-between gap-4 border-t pt-8 ${themeClasses.border}`}>
@@ -650,26 +731,23 @@ export default function TopicLayout({
           <div className="px-6 py-10 pb-24">
             <div>
               <h4 className={`text-[11px] font-bold uppercase tracking-widest mb-5 ${themeClasses.muted}`}>Table of Contents</h4>
-              <nav className="space-y-1.5">
-                {outlineGroups.map((group) => {
-                  const isActiveGroup = activeOutlineId === group.id;
-                  return (
-                    <div key={group.id} className="mb-4">
-                      <a href={`#${group.id}`} onClick={(e) => { e.preventDefault(); scrollToSection(group.id); }} className={`block text-[13px] tracking-tight font-semibold leading-snug transition-colors mb-2 ${isActiveGroup ? "text-[#6f45d6] drop-shadow-[0_0_8px_rgba(111,69,214,0.4)] dark:text-[#C699FF] dark:drop-shadow-[0_0_8px_rgba(198,153,255,0.4)]" : `${themeClasses.muted} hover:text-current`}`}>
-                        {group.title}
-                      </a>
-                      {/* STATIC NODE: Toggles block/hidden */}
-                      <div className={`border-l ml-[3px] pl-3 mt-1 space-y-2 ${themeClasses.border} ${group.items.length > 0 ? "block" : "hidden"}`}>
-                        {group.items.map((item) => (
-                          <a key={item.id} href={`#${item.id}`} onClick={(e) => { e.preventDefault(); scrollToSection(item.id); }} className={`block text-[12px] font-medium leading-snug transition-colors ${activeOutlineId === item.id ? "text-[#6f45d6] drop-shadow-[0_0_8px_rgba(111,69,214,0.4)] dark:text-[#C699FF] dark:drop-shadow-[0_0_8px_rgba(198,153,255,0.4)]" : `${themeClasses.muted} hover:text-current`}`}>
-                            {item.title}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </nav>
+              <BranchedMenu
+                key={topicKey}
+                ariaLabel="Table of contents"
+                items={outlineMenuItems}
+                activeValue={activeOutlineId ?? outlineMenuItems[0]?.value}
+                defaultOpen={outlineOpenGroups}
+                onSelect={(value) => scrollToSection(value)}
+                color={darkMode ? "#f5f5f5" : "#111111"}
+                accentColor={darkMode ? "#C699FF" : "#6f45d6"}
+                lineColor={darkMode ? "#3f3f46" : "#d4d4d8"}
+                width={212}
+                rowHeight={28}
+                indent={30}
+                trunk={12}
+                radius={8}
+                fontSize={12}
+              />
             </div>
           </div>
         </aside>
