@@ -4,11 +4,14 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTheme } from "../src/context/ThemeContext";
+import ThemeToggle from "./components/ThemeToggle";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import SearchPalette, { useSearchOSKey, SearchItem } from "../app/components/SearchPalette";
+import GlassNavbar from "./components/GlassNavbar";
+import { GlassSurface } from "./components/GlassSurface";
+import ContributorStrip from "./components/ContributorStrip";
 import { Skeleton } from "../app/components/Skeleton";
 import BorderGlow from "./components/BorderGlow";
-import WarmTooltip from "./components/WarmTooltip";
 import LaserFlow from "../app/components/LaserFlow";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import Footer from "./components/Footer";
@@ -167,7 +170,7 @@ function timeSince(dateString: string) {
 }
 
 export default function LandingPage() {
-  const { darkMode, toggleTheme } = useTheme();
+  const { darkMode } = useTheme();
   const router = useRouter();
   
   const [mounted, setMounted] = useState(false);
@@ -191,7 +194,6 @@ export default function LandingPage() {
 
   const themeClasses = {
     page: "bg-[#FFFFFF] text-[#111111] dark:bg-[#0a0a0a] dark:text-[#ededed]",
-    header: "bg-[#FFFFFF]/95 dark:bg-[#0a0a0a]/95",
     panel: "bg-[#F7F7F7] dark:bg-[#141414]",
     border: "border-[#E5E5E5] dark:border-[#333333]",
     muted: "text-zinc-500 dark:text-zinc-400",
@@ -321,7 +323,7 @@ export default function LandingPage() {
         onSelect={handleSearchSelect} 
         placeholder="Search algorithms, frameworks, or concepts..." 
       />
-      <header className={`fixed top-0 left-0 w-full z-50 h-16 border-b ${themeClasses.border} ${themeClasses.header} backdrop-blur-md`}>
+      <GlassNavbar className="fixed left-0 top-0 z-50 h-16 w-full border-b">
         <div className="mx-auto flex h-full max-w-[1700px] items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-4">
             <button onClick={() => router.push("/")} className="flex items-center gap-3 hover:opacity-80 transition-opacity">
@@ -341,12 +343,9 @@ export default function LandingPage() {
             </button>
           </div>
 
-          <button onClick={toggleTheme} className={`shrink-0 rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors ${themeClasses.border} ${themeClasses.panel} ${themeClasses.hoverAccent}`}>
-            <span className="block dark:hidden">Dark</span>
-            <span className="hidden dark:block">Light</span>
-          </button>
+          <ThemeToggle className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors ${themeClasses.border} ${themeClasses.panel} ${themeClasses.hoverAccent}`} />
         </div>
-      </header>
+      </GlassNavbar>
 
       <section className={`relative border-b w-full ${themeClasses.border} mt-16 px-4 pt-12 pb-10 sm:py-16 md:px-6 lg:px-8 lg:py-32`}>
         <div className="pointer-events-none absolute inset-x-0 -top-16 z-0 hidden h-[42rem] overflow-hidden lg:block" aria-hidden="true">
@@ -382,7 +381,7 @@ export default function LandingPage() {
               
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <div className="relative group inline-flex">
-                  <button 
+                  <button
                     onClick={() => document.getElementById('ecosystem')?.scrollIntoView({ behavior: 'smooth' })} 
                     className={`rounded-full px-8 py-3.5 text-sm font-bold transition-transform hover:scale-[0.98] bg-black text-white dark:bg-white dark:text-black`}
                   >
@@ -395,7 +394,7 @@ export default function LandingPage() {
                 </div>
                 
 
-                <a 
+                <a
                   href="https://github.com/yash-pluto/refme" 
                   target="_blank" 
                   rel="noopener noreferrer" 
@@ -427,7 +426,7 @@ export default function LandingPage() {
                   <div className="flex items-start justify-between mb-8">
                     <div className="flex items-center gap-5">
                       <img 
-                        src="https://github.com/yash-pluto.png" 
+                        src="/github-avatar.jpg"
                         alt="Yash Vardhan" 
                         className={`h-20 w-20 rounded-full border-4 shadow-sm border-white dark:border-[#222]`} 
                       />
@@ -516,7 +515,7 @@ export default function LandingPage() {
                   </div>
 
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
-                    <div className="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
+                    <div className="flex min-w-0 items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
                       {githubStats.loading ? (
                         <>
                           <div className="flex -space-x-4">
@@ -532,30 +531,14 @@ export default function LandingPage() {
                           <Skeleton className="h-3 w-24 ml-1" />
                         </>
                       ) : githubStats.contributors.length > 0 ? (
-                        <>
-                          <div className="flex -space-x-4">
-                            {githubStats.contributors.slice(0, 5).map((user: any, idx: number) => (
-                              <WarmTooltip
-                                key={user.id}
-                                content={user.login}
-                                style={{ zIndex: 10 - idx, opacity: 1 - idx * 0.12 }}
-                              >
-                                <img
-                                  src={user.avatar_url}
-                                  alt={user.login}
-                                  className="h-10 w-10 rounded-full border-[3px] border-white shadow-md dark:border-[#0a0a0a]"
-                                />
-                              </WarmTooltip>
-                            ))}
-                          </div>
-                          <p className={`text-xs font-bold uppercase tracking-wider pl-1 ${themeClasses.muted}`}>
-                            {githubStats.contributors.length > 5 ? `+${githubStats.contributors.length - 5} Contributors` : 'Contributors'}
-                          </p>
-                        </>
+                        <ContributorStrip
+                          contributors={githubStats.contributors}
+                          labelClassName={themeClasses.muted}
+                        />
                       ) : null}
                     </div>
                     
-                    <a 
+                    <a
                       href="https://github.com/yash-pluto/refme" 
                       target="_blank" 
                       rel="noopener noreferrer" 
@@ -739,7 +722,7 @@ export default function LandingPage() {
   })}
 </div>
 
-          <div className={`w-full lg:w-[65%] rounded-3xl border p-6 sm:p-10 flex flex-col relative h-[600px] lg:h-full overflow-hidden bg-white border-[#E5E5E5] shadow-sm dark:bg-[#111] dark:border-[#333]`}>
+          <GlassSurface className={`w-full lg:w-[65%] rounded-3xl border p-6 sm:p-10 flex flex-col relative h-[600px] lg:h-full overflow-hidden bg-white border-[#E5E5E5] shadow-sm dark:bg-[#111] dark:border-[#333]`}>
             
             <AnimatePresence mode="wait">
               <motion.div
@@ -808,7 +791,7 @@ export default function LandingPage() {
                 </motion.div>
               )}
             </AnimatePresence>
-          </div>
+          </GlassSurface>
         </div>
       </section>
 

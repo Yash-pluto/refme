@@ -29,7 +29,7 @@ export default function TopicLoading() {
       <span className="sr-only">Loading reference...</span>
 
       <header
-        className={`sticky top-0 z-40 h-16 border-b ${themeClasses.border} ${themeClasses.header} backdrop-blur-md`}
+        className="refme-glass-navbar sticky top-0 z-40 h-16 w-full border-b"
         aria-hidden="true"
       >
         <div className="mx-auto flex h-full max-w-[1700px] items-center justify-between px-4 lg:px-6">

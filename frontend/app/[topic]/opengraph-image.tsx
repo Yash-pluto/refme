@@ -1,104 +1,211 @@
-import { ImageResponse } from 'next/og';
+import { ImageResponse } from "next/og";
+import { getTopicBySlug } from "../../src/lib/mdx";
+import { OG_SIZE, OgFrame } from "../../src/lib/og-image";
 
-export const runtime = 'edge';
+export const alt = "RefMe topic guide in a liquid-glass cover";
+export const size = OG_SIZE;
+export const contentType = "image/png";
 
-export const alt = 'RefMe_ | Technical Reference for Modern Developers';
-export const size = {
-  width: 1200,
-  height: 630,
-};
-export const contentType = 'image/png';
+function text(value: unknown, fallback: string) {
+  const safeValue = typeof value === "string" ? value.replace(/[^\x20-\x7e]/g, " ").trim() : "";
+  return safeValue || fallback;
+}
 
-export default async function Image() {
+export default async function Image({
+  params,
+}: {
+  params: Promise<{ topic: string }>;
+}) {
+  const { topic } = await params;
+  const frontmatter = /^[a-z0-9-]+$/.test(topic)
+    ? getTopicBySlug(topic)?.frontmatter
+    : null;
+  const title = text(frontmatter?.title, topic.replace(/-/g, " "));
+  const description = text(
+    frontmatter?.description,
+    "Practical notes, examples, and patterns for modern developers.",
+  );
+  const category = text(frontmatter?.category, "DEVELOPER GUIDE").toUpperCase();
+  const titleSize = title.length > 19 ? 49 : title.length > 13 ? 59 : 70;
+
   return new ImageResponse(
     (
-      <div
-        tw="flex h-full w-full flex-col justify-between p-20"
-        style={{
-          backgroundColor: '#050505',
-          backgroundImage: 'radial-gradient(circle at 1000px 800px, rgba(198, 153, 255, 0.20), transparent 65%)',
-          fontFamily: 'sans-serif',
-        }}
-      >
+      <OgFrame>
         <div
           style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            backgroundImage: 'radial-gradient(circle at center, rgba(255,255,255,0.08) 1px, transparent 1px)',
-            backgroundSize: '32px 32px',
-            zIndex: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            gap: 34,
           }}
-        />
-
-        <div tw="flex items-center" style={{ zIndex: 10 }}>
-          {/* Note: The container wrapper below has a background and border. 
-              Since your SVG also has a background/border, you may want to strip 
-              the wrapper's bg/border if it looks like a box-inside-a-box, 
-              but it is technically sound as-is. */}
+        >
           <div
-            tw="flex items-center justify-center rounded-2xl bg-[#0F1115] text-white border border-white/10 overflow-hidden"
-            style={{ width: '72px', height: '72px', boxShadow: '0 8px 32px rgba(0,0,0,0.4)' }}
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              width: 650,
+              gap: 18,
+            }}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-              <rect width="512" height="512" rx="116" fill="#09090b"/>
-              <rect x="6" y="6" width="500" height="500" rx="110" fill="none" stroke="#27272a" strokeWidth="4"/>
-              <g>
-                <text 
-                  x="150" 
-                  y="365" 
-                  fontFamily="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" 
-                  fontWeight="900" 
-                  fontSize="290" 
-                  fill="#ffffff" 
-                  letterSpacing="-8"
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                alignSelf: "flex-start",
+                padding: "9px 13px",
+                borderRadius: 999,
+                border: "1px solid rgba(198,153,255,0.32)",
+                backgroundColor: "rgba(198,153,255,0.1)",
+                color: "#e3d3ff",
+                fontSize: 12,
+                fontWeight: 700,
+                letterSpacing: 1.5,
+              }}
+            >
+              {category}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                color: "#fff",
+                fontSize: titleSize,
+                fontWeight: 800,
+                letterSpacing: -2,
+                lineHeight: 1.05,
+              }}
+            >
+              {title}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                maxWidth: 630,
+                color: "rgba(237,232,245,0.78)",
+                fontSize: 22,
+                lineHeight: 1.45,
+              }}
+            >
+              {description}
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
+                marginTop: 4,
+                color: "rgba(231,224,242,0.62)",
+                fontSize: 14,
+                fontWeight: 600,
+              }}
+            >
+              <span style={{ color: "#c699ff", fontSize: 18 }}>&gt;</span>
+              refmev1.vercel.app/{topic}
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "space-between",
+              width: 340,
+              height: 300,
+              padding: 22,
+              borderRadius: 25,
+              border: "1px solid rgba(230,216,255,0.26)",
+              background:
+                "linear-gradient(145deg, rgba(255,255,255,0.13), rgba(255,255,255,0.045) 58%, rgba(111,69,214,0.14))",
+              boxShadow:
+                "0 22px 55px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.2)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingBottom: 15,
+                borderBottom: "1px solid rgba(255,255,255,0.13)",
+                color: "rgba(237,232,245,0.66)",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: 1.1,
+              }}
+            >
+              <span>QUICK REFERENCE</span>
+              <span style={{ color: "#c699ff" }}>GUIDE</span>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "center",
+                flex: 1,
+                gap: 13,
+              }}
+            >
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <span style={{ color: "#c699ff", fontSize: 22, fontWeight: 700 }}>
+                  {"</>"}
+                </span>
+                <span
+                  style={{
+                    color: "#f7f3ff",
+                    fontSize: 18,
+                    fontWeight: 700,
+                  }}
                 >
-                  R
-                </text>
-                <rect x="350" y="325" width="55" height="24" rx="5" fill="#a1a1aa"/>
-              </g>
-            </svg>
-          </div>
-          <div tw="flex flex-row ml-6 items-center font-semibold uppercase" style={{ fontSize: '22px', letterSpacing: '0.28em' }}>
-            <span tw="text-[#F5F5F5]">RefMe</span>
-            <span tw="ml-3 text-zinc-500">docs</span>
+                  Learn by building
+                </span>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  height: 1,
+                  backgroundColor: "rgba(255,255,255,0.14)",
+                }}
+              />
+              <div style={{ display: "flex", gap: 8 }}>
+                {["EXAMPLES", "PATTERNS", "NOTES"].map((item) => (
+                  <span
+                    key={item}
+                    style={{
+                      display: "flex",
+                      padding: "8px 9px",
+                      borderRadius: 9,
+                      border: "1px solid rgba(255,255,255,0.13)",
+                      backgroundColor: "rgba(10,8,15,0.27)",
+                      color: "#ddd1f2",
+                      fontSize: 9,
+                      fontWeight: 700,
+                      letterSpacing: 0.5,
+                    }}
+                  >
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 9,
+                paddingTop: 13,
+                borderTop: "1px solid rgba(255,255,255,0.13)",
+                color: "rgba(231,224,242,0.62)",
+                fontSize: 12,
+                fontWeight: 600,
+              }}
+            >
+              <span style={{ color: "#c699ff" }}>•</span>
+              Clear notes. Real-world code.
+            </div>
           </div>
         </div>
-
-        <div tw="flex flex-col mt-auto" style={{ zIndex: 10, maxWidth: '960px' }}>
-          <div 
-            tw="flex font-semibold uppercase mb-4 opacity-90 text-[#C699FF]" 
-            style={{ fontSize: '24px', letterSpacing: '0.2em' }}
-          >
-            Technical Reference
-          </div>
-          
-          <div 
-            tw="flex font-extrabold text-white leading-none" 
-            style={{ fontSize: '110px', letterSpacing: '-0.04em' }}
-          >
-            RefMe_
-          </div>
-          
-          <div 
-            tw="flex mt-8 text-zinc-400 font-medium" 
-            style={{ fontSize: '32px', letterSpacing: '-0.01em', lineHeight: 1.4 }}
-          >
-            The ultimate centralized, fast, and minimal technical reference hub for modern full-stack development. Built for clarity and speed.
-          </div>
-        </div>
-
-        <div tw="absolute bottom-20 right-20 flex items-center" style={{ zIndex: 10 }}>
-           <div tw="flex text-2xl text-zinc-600 font-medium" style={{ letterSpacing: '0.05em' }}>
-             github.com/yash-pluto/refme
-           </div>
-        </div>
-      </div>
+      </OgFrame>
     ),
-    {
-      ...size,
-    }
+    size,
   );
 }

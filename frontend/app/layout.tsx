@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   },
   title: "RefMe_ | Technical Reference for Modern Developers",
   description:
-    "The ultimate centralized, fast, and minimal technical reference hub for modern full-stack development. Built for clarity and speed.",
+    "Explore clear programming guides, code examples, and architecture patterns in this open-source developer reference by Yash-Pluto.",
   keywords: [
     "developer tools",
     "cheatsheet",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RefMe_ | Technical Reference",
     description:
-      "The ultimate technical reference for modern full-stack development.",
+      "Open-source programming guides, code examples, and architecture patterns by Yash-Pluto.",
     url: "https://refmev1.vercel.app",
     siteName: "RefMe",
     locale: "en_US",
@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "RefMe_ | Technical Reference for Modern Developers",
+        alt: "RefMe_ developer reference by Yash-Pluto on GitHub",
       },
     ],
   },
@@ -46,13 +46,13 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "RefMe_ | Technical Reference",
     description:
-      "The ultimate technical reference for modern full-stack development.",
+      "Open-source programming guides, code examples, and architecture patterns by Yash-Pluto.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "RefMe_ | Technical Reference for Modern Developers",
+        alt: "RefMe_ developer reference by Yash-Pluto on GitHub",
       },
     ],
   },
