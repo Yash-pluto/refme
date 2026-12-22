@@ -3,13 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Search } from "lucide-react";
-import { useTheme } from "../../src/context/ThemeContext";
+import GlassNavbar from "./GlassNavbar";
+import ThemeToggle from "./ThemeToggle";
 
 export default function SiteHeader() {
-  const { darkMode, toggleTheme } = useTheme();
-
   return (
-    <header className="sticky top-0 z-50 h-16 border-b border-[#E5E5E5] bg-white/90 backdrop-blur-md dark:border-[#333] dark:bg-[#0a0a0a]/90">
+    <GlassNavbar className="sticky top-0 z-50 h-16 w-full border-b">
       <div className="mx-auto flex h-full max-w-[1700px] items-center justify-between gap-4 px-4 lg:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-3 hover:opacity-80">
           <Image src="/refme-logo.svg" alt="" width={28} height={28} className="h-7 w-7" />
@@ -34,17 +33,9 @@ export default function SiteHeader() {
             <span className="hidden sm:inline">Browse topics</span>
             <ArrowUpRight size={13} className="hidden sm:inline" />
           </Link>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={darkMode ? "Switch to light theme" : "Switch to dark theme"}
-            className="rounded-full border border-[#E5E5E5] bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-[#333] dark:bg-[#141414] dark:text-zinc-200 dark:hover:bg-[#1d1d1d] sm:px-4"
-          >
-            <span className="dark:hidden">Dark</span>
-            <span className="hidden dark:inline">Light</span>
-          </button>
+          <ThemeToggle className="inline-flex min-h-10 items-center justify-center gap-2 rounded-full border border-[#E5E5E5] bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-widest text-zinc-700 transition-colors hover:bg-zinc-100 dark:border-[#333] dark:bg-[#141414] dark:text-zinc-200 dark:hover:bg-[#1d1d1d] sm:px-4" />
         </div>
       </div>
-    </header>
+    </GlassNavbar>
   );
 }

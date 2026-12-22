@@ -35,6 +35,7 @@ export async function generateMetadata({
 
   const { title, description } = topicData.frontmatter;
   const pageTitle = `${title} | RefMe_`;
+  const imageUrl = `/${resolvedParams.topic}/opengraph-image`;
 
   return {
     title: pageTitle,
@@ -43,11 +44,22 @@ export async function generateMetadata({
       title: pageTitle,
       description: description,
       type: "article",
+      url: `https://refmev1.vercel.app/${resolvedParams.topic}`,
+      siteName: "RefMe",
+      images: [
+        {
+          url: imageUrl,
+          width: 1200,
+          height: 630,
+          alt: `${title} — ${description}`,
+        },
+      ],
     },
     twitter: {
       card: "summary_large_image",
       title: pageTitle,
       description: description,
+      images: [imageUrl],
     },
     alternates: {
       canonical: `https://refmev1.vercel.app/${resolvedParams.topic}`,

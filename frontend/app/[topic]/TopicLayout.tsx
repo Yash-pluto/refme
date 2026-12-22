@@ -15,8 +15,10 @@ import { useRouter } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
 import toast, { Toaster } from "react-hot-toast";
 import SearchPalette, { useSearchOSKey, SearchItem } from "../components/SearchPalette";
+import GlassNavbar from "../components/GlassNavbar";
+import ContributorStrip from "../components/ContributorStrip";
+import ThemeToggle from "../components/ThemeToggle";
 import BorderGlow from "../components/BorderGlow";
-import WarmTooltip from "../components/WarmTooltip";
 import BranchedMenu, {
   type BranchedMenuChild,
   type BranchedMenuItem,
@@ -66,7 +68,7 @@ export default function TopicLayout({
   prevTopic?: { id: string; title?: string } | null;
   nextTopic?: { id: string; title?: string } | null;
 }) {
-  const { darkMode, toggleTheme } = useTheme();
+  const { darkMode } = useTheme();
   const router = useRouter();
 
   const [domHeadings, setDomHeadings] = useState<Array<{ id: string; title: string; depth: number }>>([]);
@@ -401,7 +403,7 @@ export default function TopicLayout({
         </div>
       </div>
 
-      <header className={`sticky top-0 z-40 h-16 border-b ${themeClasses.border} ${themeClasses.header} backdrop-blur-md`}>
+      <GlassNavbar className="sticky top-0 z-40 h-16 w-full border-b">
         <div className="mx-auto flex h-full max-w-[1700px] items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-4">
             <button onClick={() => setIsMobileMenuOpen(true)} className={`lg:hidden p-1 ${themeClasses.muted} ${themeClasses.hoverAccent}`}><Menu size={20} /></button>
@@ -420,12 +422,9 @@ export default function TopicLayout({
             </button>
           </div>
 
-          <button onClick={toggleTheme} className={`shrink-0 flex justify-center items-center min-w-[70px] rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors ${themeClasses.border} ${themeClasses.inputBg} ${themeClasses.hoverAccent}`}>
-            <span className="block dark:hidden">Dark</span>
-            <span className="hidden dark:block">Light</span>
-          </button>
+          <ThemeToggle className={`inline-flex min-h-10 shrink-0 items-center justify-center gap-2 min-w-[70px] rounded-full border px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors ${themeClasses.border} ${themeClasses.inputBg} ${themeClasses.hoverAccent}`} />
         </div>
-      </header>
+      </GlassNavbar>
 
       <div className="flex-1 mx-auto flex w-full max-w-[1700px]">
         <aside className={`sticky top-16 hidden h-[calc(100vh-4rem)] w-[280px] shrink-0 overflow-y-auto border-r lg:block ${themeClasses.sidebar} ${themeClasses.border}`}>
@@ -463,7 +462,7 @@ export default function TopicLayout({
             {/* STATIC NODES: Toggles flex/hidden based on state. Prevents DevTools crashing during scroll. */}
             <div className={`min-w-0 shrink-0 items-center gap-2 ${frontmatter?.category ? "flex" : "hidden"}`}>
               <ChevronRight size={14} className={`opacity-40 ${themeClasses.muted}`} />
-              <button 
+              <button
                 onClick={() => router.push("/")}
                 className={`max-w-[min(30vw,12rem)] truncate text-[13px] font-medium transition-colors ${themeClasses.muted} ${themeClasses.hoverAccent}`}
                 aria-label={frontmatter?.category}
@@ -474,7 +473,7 @@ export default function TopicLayout({
 
             <ChevronRight size={14} className={`shrink-0 opacity-40 ${themeClasses.muted}`} />
 
-            <button 
+            <button
               onClick={() => { window.scrollTo({ top: 0, behavior: 'smooth' }); setActiveOutlineId(null); }}
               className={`max-w-[min(42vw,18rem)] shrink-0 truncate text-[13px] font-medium transition-colors ${!activeGroupTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
               aria-label={currentTopicTitle}
@@ -484,7 +483,7 @@ export default function TopicLayout({
 
             <div className={`min-w-0 shrink-0 items-center gap-2 ${activeGroupTitle ? "flex" : "hidden"}`}>
               <ChevronRight size={14} className={`opacity-40 ${themeClasses.muted}`} />
-              <button 
+              <button
                 onClick={() => activeGroupId && scrollToSection(activeGroupId)}
                 className={`max-w-[min(32vw,12rem)] truncate transition-colors text-[13px] font-medium ${!activeChildTitle ? "text-[#6f45d6] dark:text-[#C699FF]" : `${themeClasses.muted} ${themeClasses.hoverAccent}`}`}
                 aria-label={activeGroupTitle ?? undefined}
@@ -557,13 +556,13 @@ export default function TopicLayout({
                 <div className={`absolute inset-0 flex items-center justify-center w-full gap-4 transition-opacity duration-300 ${feedbackSubmitted ? "opacity-0 pointer-events-none" : "opacity-100"}`}>
                   <span className={`text-[13px] font-medium ${themeClasses.muted}`}>Was this page helpful?</span>
                   <div className="flex gap-2">
-                    <button 
+                    <button
                       onClick={() => handleFeedback(true)}
                       className={`flex h-8 w-8 items-center justify-center rounded-lg border bg-transparent transition-all hover:bg-current/5 ${themeClasses.border} ${themeClasses.hoverAccent}`}
                     >
                       <span className="text-sm">👍</span>
                     </button>
-                    <button 
+                    <button
                       onClick={() => handleFeedback(false)}
                       className={`flex h-8 w-8 items-center justify-center rounded-lg border bg-transparent transition-all hover:bg-current/5 ${themeClasses.border} ${themeClasses.hoverAccent}`}
                     >
@@ -583,7 +582,7 @@ export default function TopicLayout({
                   <div className="flex items-start justify-between mb-8">
                     <div className="flex items-center gap-5">
                       <img 
-                        src="https://github.com/yash-pluto.png" 
+                        src="/github-avatar.jpg"
                         alt="Yash Vardhan" 
                         className={`h-20 w-20 rounded-full border-4 shadow-sm border-white dark:border-[#222]`} 
                       />
@@ -655,31 +654,14 @@ export default function TopicLayout({
 
                   <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                     <div className="flex items-center gap-3 w-full sm:w-auto justify-center sm:justify-start">
-                      {/* STATIC NODE: Toggles flex/hidden */}
-                      <div className={`items-center gap-3 ${githubStats.contributors.length > 0 ? "flex" : "hidden"}`}>
-                        <div className="flex -space-x-4">
-                          {githubStats.contributors.slice(0, 5).map((user: any, idx: number) => (
-                            <WarmTooltip
-                              key={user.id}
-                              content={user.login}
-                              style={{ zIndex: 10 - idx, opacity: 1 - idx * 0.12 }}
-                            >
-                              <img
-                                src={user.avatar_url}
-                                alt={user.login}
-                                className="h-10 w-10 rounded-full border-[3px] border-white shadow-md dark:border-[#0a0a0a]"
-                              />
-                            </WarmTooltip>
-                          ))}
-                        </div>
-                        <p className={`text-[11px] font-bold uppercase tracking-wider pl-1 ${themeClasses.muted}`}>
-                          {githubStats.contributors.length > 5 ? `+${githubStats.contributors.length - 5} Devs` : 'Contributors'}
-                        </p>
-                      </div>
+                      <ContributorStrip
+                        contributors={githubStats.contributors}
+                        labelClassName={`text-[11px] ${themeClasses.muted}`}
+                      />
                     </div>
                     
                     <div className="flex gap-2 w-full sm:w-auto">
-                      <a 
+                      <a
                         href={`https://github.com/yash-pluto/refme/edit/main/frontend/content/${topicKey}.mdx`} 
                         target="_blank" 
                         rel="noopener noreferrer" 
@@ -687,7 +669,7 @@ export default function TopicLayout({
                       >
                         Edit Page
                       </a>
-                      <a 
+                      <a
                         href="https://github.com/yash-pluto/refme" 
                         target="_blank" 
                         rel="noopener noreferrer" 
